@@ -653,6 +653,8 @@ export class Engine {
     if (!raw) return;
     try {
       const d = JSON.parse(raw);
+      // чужой сейв (другой Яндекс-ID) — начинаем с чистого листа
+      if (d.playerId && this.playerId && d.playerId !== this.playerId) return;
       if (d.res) this.res = { ...this.res, ...d.res };
       if (d.upg) this.upg = { ...this.upg, ...d.upg };
       this.day = d.day || 1;
@@ -718,9 +720,9 @@ export class Engine {
     const archers = w >= 2 ? Math.min(1 + Math.floor(w * 0.8), 12) : 0;
     const torches = w >= 2 ? Math.min(Math.floor(w / 2), 5) : 0;
     const riders = w >= 3 ? Math.min(Math.floor((w - 1) / 2), 6) : 0;
-    const rams = w >= 5 ? Math.min(Math.floor((w - 3) / 2), 3) : 0;
+    const shamans = w >= 4 ? Math.min(1 + Math.floor((w - 4) / 2), 4) : 0;
     const banners = w >= 6 ? 1 : 0;
-    const total = orcs + archers + torches + riders + rams + banners;
+    const total = orcs + archers + torches + riders + shamans + banners;
     const perDir = (n: number, i: number) => Math.round((n * (i + 1)) / dirs.length) - Math.round((n * i) / dirs.length);
 
     for (let i = 0; i < dirs.length; i++) {
@@ -730,7 +732,7 @@ export class Engine {
       for (let j = 0; j < perDir(archers, i); j++) list.push("mongol_archer");
       for (let j = 0; j < perDir(torches, i); j++) list.push("mongol_torch");
       for (let j = 0; j < perDir(riders, i); j++) list.push("mongol_rider");
-      for (let j = 0; j < perDir(rams, i); j++) list.push("mongol_ram");
+      for (let j = 0; j < perDir(shamans, i); j++) list.push("mongol_shaman");
       if (i === 0) for (let j = 0; j < banners; j++) list.push("mongol_banner");
       for (let j = list.length - 1; j > 0; j--) {
         const k = Math.floor(rnd() * (j + 1));
@@ -761,7 +763,7 @@ export class Engine {
     else if (type === "mongol_archer") { e.hp = e.maxHp = Math.round(16 * mul); e.spd = 30; }
     else if (type === "mongol_torch") { e.hp = e.maxHp = Math.round(20 * mul); e.spd = 33 + Math.min(w, 8); }
     else if (type === "mongol_rider") { e.hp = e.maxHp = Math.round(60 * mul); e.spd = 62; }
-    else if (type === "mongol_ram") { e.hp = e.maxHp = Math.round(170 * mul); e.spd = 17; }
+    else if (type === "mongol_shaman") { e.hp = e.maxHp = Math.round(45 * mul); e.spd = 29; }
     else { e.hp = e.maxHp = Math.round(34 * mul); e.spd = 28; }
     this.enemies.push(e);
     this.poof(x, y, "#4f8234", 5);
@@ -835,6 +837,11 @@ export class Engine {
       this.particles.push({ x, y, vx: rnd() * 40 - 20, vy: -40 - rnd() * 30, life: 0.35, max: 0.35, size: 1 + rnd() * 2, color: ["#7fb2d9", "#b6d4e8", "#5b93c0"][Math.floor(rnd() * 3)], grav: 140 });
     }
   }
+  private healBurst(x: number, y: number) {
+    for (let i = 0; i < 8 && this.particles.length < 350; i++) {
+      this.particles.push({ x: x + rnd() * 14 - 7, y: y - rnd() * 10, vx: rnd() * 10 - 5, vy: -25 - rnd() * 15, life: 0.5, max: 0.5, size: 1 + rnd() * 2, color: ["#7ac74f", "#b6f09a", "#e8ffd8"][Math.floor(rnd() * 3)], grav: -20 });
+    }
+  }
   private dust(x: number, y: number, n: number) {
     for (let i = 0; i < n && this.particles.length < 350; i++) {
       this.particles.push({ x: x + rnd() * 16 - 8, y: y + rnd() * 6, vx: rnd() * 12 - 6, vy: -8 - rnd() * 8, life: 0.6, max: 0.6, size: 2 + rnd() * 2, color: "rgba(140,115,80,0.55)", grav: -6 });
@@ -863,17 +870,17 @@ export class Engine {
   }
 
   private kill(e: Ent) {
-    this.poof(e.x, e.y, e.kind === "enemy" ? "#c9cfd6" : "#c9cfd6", e.type === "mongol_ram" ? 22 : 12);
+    this.poof(e.x, e.y, "#c9cfd6", 12);
     audio.sfx("die");
     if (e.kind === "enemy") {
       this.stats.kills++;
       const w = this.wave;
-      const gold = e.type === "mongol_ram" ? 25 + 5 * w : e.type === "mongol_rider" ? 10 + 2 * w : e.type === "mongol_banner" ? 8 + w : e.type === "mongol_archer" ? 6 + w : 4 + w;
+      const gold = e.type === "mongol_shaman" ? 18 + 3 * w : e.type === "mongol_rider" ? 10 + 2 * w : e.type === "mongol_banner" ? 8 + w : e.type === "mongol_archer" ? 6 + w : 4 + w;
       this.drop(e.x, e.y, "coin", gold);
-      const ironChance = e.type === "mongol_ram" ? 1 : e.type === "mongol_rider" ? 0.6 : 0.3;
-      if (rnd() < ironChance) this.drop(e.x + 6, e.y, "iron", e.type === "mongol_ram" ? 3 : 1);
+      const ironChance = e.type === "mongol_shaman" ? 0.75 : e.type === "mongol_rider" ? 0.6 : 0.3;
+      if (rnd() < ironChance) this.drop(e.x + 6, e.y, "iron", e.type === "mongol_shaman" ? 2 : 1);
       if (rnd() < (e.type === "mongol_archer" ? 0.25 : 0.12)) this.drop(e.x - 6, e.y, "fur", 1);
-      this.gainXp(e.type === "mongol_ram" ? 40 : e.type === "mongol_rider" ? 20 : 8);
+      this.gainXp(e.type === "mongol_shaman" ? 30 : e.type === "mongol_rider" ? 20 : 8);
     } else if (e.kind === "animal") {
       this.stats.hunted++;
       const meat = e.type === "rabbit" ? 6 : e.type === "deer" ? 18 : 26;
@@ -1044,13 +1051,13 @@ export class Engine {
       }
     }
     // soft separation so crowds never overlap
-    const r = e.type === "mongol_ram" ? 11 : e.type === "mongol_rider" ? 10 : 6;
+    const r = e.type === "mongol_rider" ? 10 : 6;
     const others: Ent[] = e.kind === "enemy" ? this.enemies : e.kind === "soldier" ? [...this.soldiers, this.player] : e.kind === "villager" ? this.villagers : [];
     for (const o of others) {
       if (o === e || o.hp <= 0) continue;
       const dx = e.x - o.x, dy = e.y - o.y;
       const d = Math.hypot(dx, dy);
-      const min = r + (o.type === "mongol_ram" ? 11 : o.type === "mongol_rider" ? 10 : 6);
+      const min = r + (o.type === "mongol_rider" ? 10 : 6);
       if (d < min && d > 0.01) {
         const push = (min - d) * 0.5;
         e.x += (dx / d) * push;
@@ -1269,19 +1276,32 @@ export class Engine {
         continue;
       }
 
-      if (e.type === "mongol_ram") {
-        e.t += dt;
-        if (e.t > 0.55) { e.t = 0; this.shake(1.2); this.dust(e.x, e.y + 4, 1); }
-        if (!broken) {
-          const ty = gate === "south" ? c.y + 10 : c.y - 10;
-          this.moveEnt(e, c.x, ty, dt);
-          if (dist(e.x, e.y, c.x, c.y) < 34 && e.atkCd <= 0) {
-            e.atkCd = 1.6;
-            e.lunge = 0.25;
-            this.damageGate(gate, (14 + this.wave) * 2.2, c, 8);
-          }
+      if (e.type === "mongol_shaman") {
+        // держится позади орды и лечит самых израненных
+        const backY = e.gate === "south" ? (broken ? c.y - 90 : c.y + 140) : (broken ? c.y + 90 : c.y - 140);
+        const bx = c.x + ((e.id % 5) - 2) * 28;
+        if (dist(e.x, e.y, bx, backY) > 14) {
+          this.moveEnt(e, bx, backY, dt, 0.85);
         } else {
-          this.raidFight(e, dt, 14 + this.wave, 24);
+          e.t2 += dt;
+          if (e.t2 >= 2.2) {
+            e.t2 = 0;
+            let target: Ent | null = null;
+            let worst = 0.97;
+            for (const o of this.enemies) {
+              if (o === e || o.hp <= 0 || o.type === "mongol_banner") continue;
+              const ratio = o.hp / o.maxHp;
+              if (ratio < worst && dist(e.x, e.y, o.x, o.y) < 120) { worst = ratio; target = o; }
+            }
+            if (target) {
+              const heal = 10 + this.wave;
+              target.hp = Math.min(target.maxHp, target.hp + heal);
+              this.healBurst(target.x, target.y);
+              this.floater(target.x, target.y - 18, `+${heal}`, "#7ac74f", 0.9);
+              audio.sfx("heal");
+            }
+            this.healBurst(e.x + (Math.cos(e.dir) < 0 ? -6 : 6), e.y - 18);
+          }
         }
         continue;
       }
@@ -1794,12 +1814,12 @@ export class Engine {
     const isRider = e.type === "mongol_rider";
     const moving = dist(e.x, e.y, e.tx, e.ty) > 4 || e.kind === "enemy";
     const bob = moving ? Math.round(Math.sin(performance.now() / (isRider ? 70 : 95) + e.id) * 1.2) : 0;
-    this.shadow(g, e.x, e.y, isRider ? 12 : e.type === "mongol_ram" ? 8 : 6);
+    this.shadow(g, e.x, e.y, isRider ? 12 : 6);
     const lunge = e.lunge > 0 ? Math.cos(e.dir) * 3 : 0;
     const flip = Math.cos(e.dir) < 0;
     this.drawSpriteAt(g, e.type, e.x, e.y, flip, e.flash, lunge, bob);
     if (e.hp < e.maxHp && e.kind !== "villager") {
-      const wBar = isRider ? 20 : e.type === "mongol_ram" ? 20 : 14;
+      const wBar = isRider ? 20 : 14;
       const pct = clamp(e.hp / e.maxHp, 0, 1);
       const yTop = e.y - (isRider ? 28 : 20);
       g.fillStyle = "#16100a";

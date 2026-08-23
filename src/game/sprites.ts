@@ -87,6 +87,12 @@ const QUIVER_PX: Px[] = [
   [4, 1, "F"], [4, 2, "F"], [5, 1, "F"], [5, 2, "F"], [6, 1, "F"], [6, 2, "F"],
   [7, 1, "F"], [7, 2, "F"], [8, 1, "F"], [8, 2, "F"],
 ];
+const SHAMAN_PX: Px[] = [
+  [1, 15, "g"], [1, 16, "g"], [2, 15, "g"], [2, 16, "w"], [3, 15, "n"], [3, 16, "n"],
+  [4, 16, "t"], [5, 16, "t"], [6, 16, "t"], [7, 16, "t"], [8, 16, "t"], [9, 16, "t"],
+  [10, 16, "t"], [11, 16, "t"], [12, 16, "t"], [13, 16, "t"], [14, 16, "t"], [15, 16, "t"],
+  [5, 4, "k"], [5, 5, "k"], [5, 6, "k"], [5, 7, "g"], [5, 8, "k"], [5, 9, "k"], [5, 10, "g"], [5, 11, "k"], [5, 12, "k"], [5, 13, "k"],
+];
 const SHIELD_PX: Px[] = [
   [9, 0, "k"], [9, 1, "b"], [9, 2, "k"],
   [10, 0, "k"], [10, 1, "b"], [10, 2, "b"],
@@ -217,26 +223,7 @@ const RIDER_ROWS = [
   "..........kkkkkkkk........",
 ];
 
-/* battering ram: three-man crew under a shed roof, iron-banded log on wheels */
-const RAM_ROWS = [
-  "....kkkk......kkkk......kkkk..",
-  "...kFFFFk....kFFFFk....kFFFFk.",
-  "...kFssFk....kFssFk....kFssFk.",
-  "...ksksks....ksksks....ksksks.",
-  "..kkkkkkkkkkkkkkkkkkkkkkkkkk..",
-  ".kttttttttttttttttttttttttttk.",
-  "kttttttttttttttttttttttttttttk",
-  "kttttttttttttttttttttttttttttk",
-  "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
-  ".kOFOFOFOFOFOFOFOFOFOFOFOOOkk.",
-  ".kFOFMMFOFOFOFMMFOFOFMMFOFkkmk",
-  ".kOFOFOFOFOFOFOFOFOFOFOFOOkkmk",
-  "....kkkk............kkkk......",
-  "...kMMMMk..........kMMMMk.....",
-  "...kMtMMk..........kMtMMk.....",
-  "...kMMMMk..........kMMMMk.....",
-  "....kkkk............kkkk......",
-];
+
 
 const DEER_ROWS = [
   "............kxk.....",
@@ -417,7 +404,12 @@ export const SPRITE_BUILD_STEPS: BuildStep[] = [
         mid: [LAM_R, LAM_A, LAM_B, LAM_R], px: BANNER_PX,
       }), "mongol_banner");
       mk(RIDER_ROWS, "mongol_rider");
-      mk(RAM_ROWS, "mongol_ram");
+      mk(humanBase({
+        hat: [".......kkkk.......", ".....kbbbbbbk.....", "....kbbbbbbbbk...."], hair: "e",
+        torso: "v", torsoB: "V", center: "V", belt: "Y", legs: "v", boots: "t",
+        mid: ["vvwvvvvvvwvv", "vvvvwvvwvvvv", "vvwvvvvvvwvv", "vvvvwvvwvvvv"],
+        px: SHAMAN_PX,
+      }), "mongol_shaman");
     },
   },
   {
