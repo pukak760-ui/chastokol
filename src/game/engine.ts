@@ -179,6 +179,12 @@ export class Engine {
   private stats = { kills: 0, goldEarned: 0, hunted: 0 };
   private best = 0;
   private continuesUsed = 0;
+  private playerId: string | null = null;
+
+  /** Bind the save to an authorized Yandex player id (or null for guests). */
+  setPlayerId(id: string | null) {
+    this.playerId = id;
+  }
 
   private playerLv = 1;
   private playerXp = 0;
@@ -615,6 +621,7 @@ export class Engine {
   saveGame() {
     const data = {
       v: 2,
+      playerId: this.playerId,
       res: this.res, upg: this.upg, day: this.day, wave: this.wave,
       playerLv: this.playerLv, playerXp: this.playerXp,
       army: {
@@ -1650,9 +1657,10 @@ export class Engine {
     add(668, () => this.drawMarket(g));
     add(712, () => this.drawWell(g));
     add(690, () => this.drawFarm(g));
-    add(486, () => this.drawTower(g));
     add(740, () => this.drawLumber(g));
     add(952, () => this.drawWalls(g));
+    // stone tower rises above the wall line — drawn after the palisade
+    add(953, () => this.drawTower(g));
 
     for (const t of this.trees) add(t.y, () => this.drawTree(g, t));
     for (const d of this.drops) add(d.y, () => this.drawDrop(g, d));

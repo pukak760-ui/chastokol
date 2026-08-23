@@ -44,10 +44,10 @@ export function gameplayStop(sdk: YSDK | null) {
 
 /* ---------- ads ---------- */
 
-/** Rewarded video. Resolves true if the reward was granted.
- *  Without SDK (local preview) resolves true immediately so the flow is testable. */
+/** Rewarded video. Resolves true ONLY if the ad actually played and the reward was granted.
+ *  No SDK / error / user closed early => false, no reward. */
 export function showRewarded(sdk: YSDK | null): Promise<boolean> {
-  if (!sdk?.adv?.showRewardedVideo) return Promise.resolve(true);
+  if (!sdk?.adv?.showRewardedVideo) return Promise.resolve(false);
   return new Promise((resolve) => {
     let rewarded = false;
     let settled = false;
@@ -101,20 +101,18 @@ export function showFullscreen(sdk: YSDK | null): Promise<boolean> {
 
 /* ---------- auth & saves ---------- */
 
-/** Opens the auth dialog (must be called from a user gesture). Returns player name or null. */
-export async function tryAuth(sdk: YSDK | null): Promise<string | null> {
+export interface AuthInfo { id: string; name: string }
+
+/** Silent identity check — no dialogs. Returns a stable unique id + name if the
+ *  player is authorized on Yandex, otherwise null (guest mode, device-local saves). */
+export async function getAuthInfo(sdk: YSDK | null): Promise<AuthInfo | null> {
   if (!sdk) return null;
   try {
-    let player = await sdk.getPlayer();
-    if (!player.isAuthorized?.()) {
-      try {
-        await sdk.auth.openAuthDialog();
-        player = await sdk.getPlayer();
-      } catch {
-        return null;
-      }
-    }
-    return player.isAuthorized?.() ? (player.getName?.() || "Воевода") : null;
+    const player = await sdk.getPlayer();
+    if (!player || player.isAuthorized?.() === false) return null;
+    const id = player.getUniqueID?.() || player.getName?.() || null;
+    if (!id) return null;
+    return { id: String(id), name: player.getName?.() || "Воевода" };
   } catch {
     return null;
   }

@@ -99,12 +99,19 @@ const TORCH_PX: Px[] = [
   [5, 15, "r"], [5, 16, "y"], [5, 17, "r"], [6, 16, "r"], [7, 16, "y"],
   [8, 16, "t"], [9, 16, "t"], [10, 16, "t"], [11, 16, "t"], [12, 16, "t"],
 ];
-const BANNER_PX: Px[] = [
-  [1, 15, "t"], [2, 15, "t"], [3, 15, "t"], [4, 15, "t"], [5, 15, "t"], [6, 15, "t"],
-  [7, 15, "t"], [8, 15, "t"], [9, 15, "t"], [10, 15, "t"], [11, 15, "t"], [12, 15, "t"], [13, 15, "t"],
-  [1, 16, "r"], [1, 17, "r"], [2, 16, "r"], [2, 17, "y"], [3, 16, "r"], [3, 17, "r"], [4, 16, "y"], [4, 17, "r"],
-  [0, 16, "w"], [0, 17, "w"],
-];
+/* Mongol Empire flag: tall pole, red banner with gold sun, waving bottom */
+const BANNER_PX: Px[] = (() => {
+  const px: Px[] = [];
+  for (let r = 1; r <= 15; r++) px.push([r, 16, "t"]);
+  for (let cIdx = 9; cIdx <= 17; cIdx++) px.push([0, cIdx, "k"]);
+  for (let r = 1; r <= 6; r++) {
+    px.push([r, 9, "k"]);
+    for (let cIdx = 10; cIdx <= 15; cIdx++) px.push([r, cIdx, "r"]);
+  }
+  px.push([2, 12, "y"], [2, 13, "y"], [3, 12, "y"], [3, 13, "y"]);
+  px.push([6, 10, "k"], [6, 11, "y"], [6, 12, "r"], [6, 13, "r"], [6, 14, "y"], [6, 15, "k"]);
+  return px;
+})();
 const AXE_PX: Px[] = [
   [7, 15, "m"], [7, 16, "m"], [7, 17, "m"], [8, 15, "m"], [8, 17, "m"],
   [9, 16, "t"], [10, 16, "t"], [11, 16, "t"], [12, 16, "t"], [13, 16, "t"], [14, 16, "t"],
@@ -210,21 +217,25 @@ const RIDER_ROWS = [
   "..........kkkkkkkk........",
 ];
 
+/* battering ram: three-man crew under a shed roof, iron-banded log on wheels */
 const RAM_ROWS = [
-  "....kkkkkk..kkkkkk..kkkkkk",
-  "...kFFFFFFkkFFFFFFkkFFFFFk",
-  "...kFssssFkkFssssFkkFssssF",
-  "...ksskksk..ksskks..kskksk",
-  "...ksssssk..ksssss..kssssk",
-  "..kkOOOOOkkkkOOOOOkkOOOOkk",
-  ".kOOOOOOOOOOOOOOOOOOOOOk..",
-  ".kOoyOoOoOoOoOoOoOoOoyOk..",
-  ".kttttttttttttttttttttttkk",
-  ".kMMMMMMMMMMMMMMMMMMMMMMmk",
-  ".kkttttttttttttttttttttkk.",
-  "...kOO..kOO..kOO..kOO.k...",
-  "...kOO..kOO..kOO..kOO.k...",
-  "...kkk..kkk..kkk..kkk.kk..",
+  "....kkkk......kkkk......kkkk..",
+  "...kFFFFk....kFFFFk....kFFFFk.",
+  "...kFssFk....kFssFk....kFssFk.",
+  "...ksksks....ksksks....ksksks.",
+  "..kkkkkkkkkkkkkkkkkkkkkkkkkk..",
+  ".kttttttttttttttttttttttttttk.",
+  "kttttttttttttttttttttttttttttk",
+  "kttttttttttttttttttttttttttttk",
+  "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+  ".kOFOFOFOFOFOFOFOFOFOFOFOOOkk.",
+  ".kFOFMMFOFOFOFMMFOFOFMMFOFkkmk",
+  ".kOFOFOFOFOFOFOFOFOFOFOFOOkkmk",
+  "....kkkk............kkkk......",
+  "...kMMMMk..........kMMMMk.....",
+  "...kMtMMk..........kMtMMk.....",
+  "...kMMMMk..........kMMMMk.....",
+  "....kkkk............kkkk......",
 ];
 
 const DEER_ROWS = [
