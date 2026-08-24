@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@theme {
+  --font-px: "Press Start 2P", monospace;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-ink: #14100a;
+  --color-bark: #241a10;
+  --color-bark2: #2e2114;
+  --color-edge: #6b4a26;
+  --color-edge2: #8a6234;
+  --color-parch: #f3e6c8;
+  --color-dim: #a8946e;
+  --color-amber: #ff9d2e;
+  --color-coin: #f0c050;
+  --color-leaf: #7ac74f;
+  --color-ember: #e2543e;
+}
+
+html,
+body {
+  background: #0d0a06;
+  font-family: "IBM Plex Mono", monospace;
+  -webkit-font-smoothing: none;
+  user-select: none;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.px-panel {
+  background: linear-gradient(180deg, #332618 0%, #241a10 60%, #1c140c 100%);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #6b4a26,
+    inset 0 2px 0 rgba(255, 214, 140, 0.14),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+}
+.px-panel-red {
+  background: linear-gradient(180deg, #3d1d14 0%, #2a130c 60%, #200e08 100%);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #8c3a24,
+    inset 0 2px 0 rgba(255, 160, 110, 0.15),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+}
+.px-inset {
+  background: #17100a;
+  box-shadow:
+    inset 0 0 0 2px #0d0a06,
+    inset 0 0 0 3px #4a3319;
+}
+
+.px-btn {
+  font-family: "Press Start 2P", monospace;
+  color: #f3e6c8;
+  background: linear-gradient(180deg, #5d4324 0%, #46311a 55%, #38260f 100%);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #8a6234,
+    inset 0 2px 0 rgba(255, 220, 150, 0.25),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.4);
+  transition: transform 60ms steps(2), filter 80ms linear;
+  cursor: pointer;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+.px-btn:hover:not(:disabled) {
+  filter: brightness(1.18);
+}
+.px-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #8a6234,
+    inset 0 2px 0 rgba(0, 0, 0, 0.3),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+}
+.px-btn:disabled {
+  filter: grayscale(0.9) brightness(0.55);
+  cursor: not-allowed;
+}
+.px-btn-gold {
+  background: linear-gradient(180deg, #a87e2e 0%, #8a621c 55%, #6d4b12 100%);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #f0c050,
+    inset 0 2px 0 rgba(255, 240, 180, 0.35),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.4);
+}
+.px-btn-red {
+  background: linear-gradient(180deg, #8c3a24 0%, #6d2a18 55%, #571f10 100%);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #c05a3a,
+    inset 0 2px 0 rgba(255, 180, 140, 0.3),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.4);
+}
+.px-btn-green {
+  background: linear-gradient(180deg, #4a7a2e 0%, #3a6122 55%, #2c4c18 100%);
+  box-shadow:
+    0 0 0 2px #0d0a06,
+    0 0 0 4px #7ac74f,
+    inset 0 2px 0 rgba(200, 255, 170, 0.3),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.4);
+}
+
+input[type="range"].px-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  background: #17100a;
+  box-shadow: inset 0 0 0 2px #0d0a06, inset 0 0 0 3px #4a3319;
+  cursor: pointer;
+}
+input[type="range"].px-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 22px;
+  background: linear-gradient(180deg, #f0c050, #b9852c);
+  border: 2px solid #0d0a06;
+  box-shadow: 0 0 0 2px #8a6234;
+}
+input[type="range"].px-range::-moz-range-thumb {
+  width: 18px;
+  height: 22px;
+  background: linear-gradient(180deg, #f0c050, #b9852c);
+  border: 2px solid #0d0a06;
+  box-shadow: 0 0 0 2px #8a6234;
+  border-radius: 0;
+}
+
+@keyframes toast-in {
+  0% { transform: translateX(-24px); opacity: 0; }
+  12% { transform: translateX(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.toast-item { animation: toast-in 4.2s steps(24) forwards; }
+
+@keyframes banner-slam {
+  0% { transform: scale(2.2); opacity: 0; }
+  55% { transform: scale(0.94); opacity: 1; }
+  70% { transform: scale(1.04); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.banner-slam { animation: banner-slam 0.45s steps(8) forwards; }
+
+@keyframes blinker { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.15; } }
+.blinker { animation: blinker 1s steps(1) infinite; }
+.blinks { animation: blinker 0.9s steps(1) infinite; }
+
+@keyframes rise-fade {
+  0% { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.rise-fade { animation: rise-fade 0.35s steps(6) forwards; }
+
+@keyframes pulse-danger {
+  0%, 100% { box-shadow: 0 0 0 2px #0d0a06, 0 0 0 4px #e2543e, 0 0 18px rgba(226, 84, 62, 0.55); }
+  50% { box-shadow: 0 0 0 2px #0d0a06, 0 0 0 4px #8c3a24, 0 0 4px rgba(226, 84, 62, 0.2); }
+}
+.pulse-danger { animation: pulse-danger 0.9s steps(4) infinite; }
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 2px #0d0a06, 0 0 0 4px #f0c050, 0 0 14px rgba(240, 192, 80, 0.45); }
+  50% { box-shadow: 0 0 0 2px #0d0a06, 0 0 0 4px #b9852c, 0 0 4px rgba(240, 192, 80, 0.15); }
+}
+.pulse-gold { animation: pulse-gold 1.4s steps(4) infinite; }
+
+@keyframes title-flicker {
+  0%, 92%, 100% { text-shadow: 0 0 0 #0d0a06, 0 4px 0 #3d2a12, 0 0 22px rgba(255, 157, 46, 0.4); }
+  93%, 97% { text-shadow: 0 0 0 #0d0a06, 4px 4px 0 #3d2a12, 0 0 30px rgba(255, 157, 46, 0.75); }
+}
+.title-flicker { animation: title-flicker 3.4s steps(2) infinite; }
+
+@keyframes marquee-torch { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+.torch-glow { animation: marquee-torch 0.7s steps(3) infinite; }
+
+@keyframes bar-flash { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.6); } }
+.bar-flash { animation: bar-flash 0.5s steps(2) infinite; }
+
+@keyframes stars-twinkle { 0%,100% { opacity: 0.9; } 50% { opacity: 0.4; } }
+.twinkle { animation: stars-twinkle 2.2s steps(2) infinite; }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: #17100a; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #6b4a26; border: 2px solid #17100a; }
